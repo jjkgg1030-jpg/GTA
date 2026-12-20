@@ -230,12 +230,12 @@ func _make_greenery() -> void:
         _material(Color(0.28, 0.35, 0.20))
     ]
     # Парки и скверы между кварталами.
-    var parks := [Vector3(-280, 0, -120), Vector3(270, 0, -300), Vector3(-280, 0, 300), Vector3(100, 0, 300)]
-    for park_pos in parks:
+    var parks: Array[Vector3] = [Vector3(-280, 0, -120), Vector3(270, 0, -300), Vector3(-280, 0, 300), Vector3(100, 0, 300)]
+    for park_pos: Vector3 in parks:
         _box_mesh(self, "CityPark", park_pos + Vector3(0, 0.02, 0), Vector3(72, 0.12, 62), _material(Color(0.20, 0.34, 0.20)))
         for i in range(18):
-            var tx := park_pos.x + rng.randf_range(-31, 31)
-            var tz := park_pos.z + rng.randf_range(-26, 26)
+            var tx: float = park_pos.x + rng.randf_range(-31.0, 31.0)
+            var tz: float = park_pos.z + rng.randf_range(-26.0, 26.0)
             _tree(tx, tz, trunk_mat, leaf_mats[rng.randi_range(0, 2)])
     # Деревья вдоль озера, реки и окраин.
     for i in range(150):
