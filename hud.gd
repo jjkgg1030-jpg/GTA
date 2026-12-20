@@ -5,6 +5,7 @@ var map_data: Dictionary = {}
 var root: Control
 var full_map: Control
 var map_panel: Control
+var radar_control: Control
 var joystick_origin := Vector2.ZERO
 var joystick_active := false
 var current_speed_label: Label
@@ -48,10 +49,10 @@ func _build_ui() -> void:
     map_panel.position=Vector2(8,8)
     map_panel.size=Vector2(158,158)
     radar_btn.add_child(map_panel)
-    var radar = preload("res://radar.gd").new()
-    radar.actor = player
-    radar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    map_panel.add_child(radar)
+    radar_control = preload("res://radar.gd").new()
+    radar_control.actor = player
+    radar_control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    map_panel.add_child(radar_control)
     var location := Panel.new()
     location.position=Vector2(205,20)
     location.size=Vector2(210,58)
@@ -138,7 +139,9 @@ func _build_ui() -> void:
     _build_full_map()
 
 func _layout() -> void:
-    queue_redraw()
+    # CanvasLayer is not a Control and has no queue_redraw().
+    # UI elements use anchors and resize automatically with the viewport.
+    pass
 
 func _toggle_full_map() -> void:
     full_map.visible=not full_map.visible
@@ -172,8 +175,8 @@ func _build_full_map() -> void:
     full_map.add_child(mapdraw)
 
 func _process(_delta: float) -> void:
-    if is_instance_valid(player):
-        map_panel.queue_redraw()
+    if is_instance_valid(radar_control):
+        radar_control.queue_redraw()
 
 class MapCanvas extends Control:
     var cities: Array = []
@@ -205,11 +208,3 @@ class RadarCanvas extends Control:
         draw_line(Vector2(0,mid.y+34),Vector2(size.x,mid.y-22),Color(0.78,0.62,0.35),3)
         draw_circle(mid,6,Color(0.98,0.98,0.92))
         draw_colored_polygon(PackedVector2Array([mid+Vector2(0,-13),mid+Vector2(-7,6),mid+Vector2(7,6)]),Color(0.98,0.98,0.92))
-
-func _notification(what: int) -> void:
-    if what == NOTIFICATION_READY:
-        var radar=RadarCanvas.new()
-        radar.actor=player
-        radar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-        radar.set_script(preload("res://radar.gd"))
-        map_panel.add_child(radar)
