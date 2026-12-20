@@ -2,6 +2,9 @@ extends Control
 
 var actor: CharacterBody3D
 
+func _ready() -> void:
+    mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 func _draw() -> void:
     draw_rect(Rect2(Vector2.ZERO,size),Color(0.19,0.25,0.19))
     var mid=size/2
