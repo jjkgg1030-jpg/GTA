@@ -195,12 +195,18 @@ func _build_full_map() -> void:
     mapdraw.offset_right = -24
     mapdraw.offset_bottom = -24
     mapdraw.cities = map_data.get("cities", [])
+    var region_texture := load("res://region_map.png") as Texture2D
+    mapdraw.map_texture = region_texture
     full_map.add_child(mapdraw)
 
 class MapCanvas extends Control:
     var cities: Array = []
+    var map_texture: Texture2D
 
     func _draw() -> void:
+        if map_texture != null:
+            draw_texture_rect(map_texture, Rect2(Vector2.ZERO, size), false)
+            return
         draw_rect(Rect2(Vector2.ZERO, size), Color(0.20, 0.28, 0.20))
         draw_polyline(
             PackedVector2Array([
