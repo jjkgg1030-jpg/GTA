@@ -1,0 +1,63 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    name: Export Android APK
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.4.1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Prepare Godot export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          mkdir -p ~/.config/
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot ~/.config/godot
+          fi
+          if [ -d /root/.local/share/godot/export_templates/4.4.1.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.4.1.stable \
+              ~/.local/share/godot/export_templates/4.4.1.stable
+          fi
+
+      - name: Check project files
+        run: |
+          test -f project.godot
+          test -f main.tscn
+          test -f main.gd
+          test -f player.gd
+          test -f hud.gd
+          test -f radar.gd
+          test -f export_presets.cfg
+          mkdir -p build
+
+      - name: Import and validate project
+        run: godot --headless --editor --path . --quit
+
+      - name: Export debug-signed APK
+        run: |
+          godot --headless --path . --verbose \
+            --export-debug "Android" "build/Priozerye-v0.1.apk"
+          test -s build/Priozerye-v0.1.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Priozerye-v0.1-Android-APK
+          path: build/Priozerye-v0.1.apk
+          if-no-files-found: error
+          retention-days: 14
